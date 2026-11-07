@@ -60,13 +60,13 @@ def premium(login):
 def cancel_premium(api_session):
 
     with allure.step('Отправка POST-запроса на отмену premium-подписки'):
-        response = api_session.post(
+        api_session.post(
             'https://lavka.pokemonbattle.ru/' + 'cancel_premium')
 
     yield
 
     with allure.step('Отправка POST-запроса на отмену premium-подписки'):
-        response = api_session.post(
+        api_session.post(
             'https://lavka.pokemonbattle.ru/' + 'cancel_premium')
 
 

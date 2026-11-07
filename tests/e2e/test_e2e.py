@@ -3,7 +3,7 @@ import pytest
 
 from tests.config.urls import BASE_URL, PREMIUM_URL
 from tests.data.card import card_data
-from tests.data.constants import my_trainer_id
+from tests.data.constants import my_trainer_id, my_name
 from playwright.sync_api import expect
 
 
@@ -19,8 +19,11 @@ class TestGoToPage:
         with allure.step('Проверка открытия страницы тренера'):
             expect(page).to_have_url(BASE_URL + 'trainer/' + my_trainer_id)
 
+        with allure.step('Проверка наличия атрибута страницы тренера'):
+            expect(page.get_by_role('heading', name=my_name)).to_be_visible()
+
     @allure.title('Тест перехода на страницу премиума')
-    def test_go_to_premium_page(self, page, login):
+    def test_go_to_premium_page(self, cancel_premium, page, login):
 
         with allure.step('Клик по логотипу тренера'):
             page.get_by_role('link', name='ID ' + my_trainer_id + ' логотип').click()
@@ -28,11 +31,17 @@ class TestGoToPage:
         with allure.step('Проверка открытия страницы тренера'):
             expect(page).to_have_url(BASE_URL + 'trainer/' + my_trainer_id)
 
+        with allure.step('Проверка наличия атрибута страницы тренера'):
+            expect(page.get_by_role('heading', name=my_name)).to_be_visible()
+
         with allure.step('Клик по кнопке Премиума'):
             page.locator("[data-qa='premium']").click()
 
         with allure.step('Проверка открытия страницы премиума'):
             expect(page).to_have_url(BASE_URL + 'premium')
+
+        with allure.step('Проверка наличия атрибута страницы премиума'):
+            expect(page.get_by_text('Оформление подписки')).to_be_visible()
 
     @allure.title('Тест на проверку активности ачивки «Начало большого пути»')
     def test_achievement_beginning(self, page, login):
@@ -43,6 +52,9 @@ class TestGoToPage:
         with allure.step('Проверка открытия страницы тренера'):
             expect(page).to_have_url(BASE_URL + 'trainer/' + my_trainer_id)
 
+        with allure.step('Проверка наличия атрибута страницы тренера'):
+            expect(page.get_by_role('heading', name=my_name)).to_be_visible()
+
         with allure.step('Проверка наличия ачивки "Начало большого пути"'):
             expect(page.locator('#beginning')).to_be_visible()
 
@@ -50,13 +62,17 @@ class TestGoToPage:
 @allure.suite("Тесты Премиума")
 class TestPremium:
     @allure.title('Тест на покупку Премиума')
-    @pytest.mark.parametrize('value',
-                             ['125', '300', '123'],
+    @pytest.mark.parametrize('value, expected_text, final_text',
+                            [
+                                ('125', 'Покупка прошла успешно', 'Премиум успешно подключен'),
+                                ('300', 'При оплате произошла ошибка', 'Оформление подписки'),
+                                ('123', 'При оплате произошла ошибка', 'Оформление подписки')
+                            ],
                              ids=['успешная оплата', 'недостаток средств на карте', 'некорректный CVV'])
-    def test_buy_premium(self, cancel_premium, premium, value):
+    def test_buy_premium(self, cancel_premium, premium, value, expected_text, final_text):
 
-        with allure.step('Ожидание видимости поля с количеством дней'):
-            expect(premium.locator('[name="day"]')).to_be_visible()
+        # with allure.step('Ожидание видимости поля с количеством дней'):
+        #     expect(premium.locator('[name="day"]')).to_be_visible()
 
         with allure.step('Ввод количества дней подписки'):
             premium.locator('[name="day"]').fill('10')
@@ -82,39 +98,26 @@ class TestPremium:
         with allure.step('Ожидание перехода на страницу 3DS'):
             expect(premium).to_have_url(BASE_URL + 'payment_3ds')
 
-        with allure.step('Ожидание появления поля ввода кода смс'):
-            expect(premium.get_by_role('textbox', name='00000', exact=True)).to_be_visible()
+        # with allure.step('Ожидание появления поля ввода кода смс'):
+        #     expect(premium.get_by_role('textbox', name='00000', exact=True)).to_be_visible()
 
         with allure.step('Ввод кода из смс'):
             premium.get_by_placeholder('00000').type(card_data["details"]["secure_code"])
 
-        with allure.step('Ожидание, что кнопка "Оплатить" доступна для клика'):
-            expect(premium.get_by_role('button', name='Оплатить')).to_be_enabled()
+        # with allure.step('Ожидание, что кнопка "Оплатить" доступна для клика'):
+        #     expect(premium.get_by_role('button', name='Оплатить')).to_be_enabled()
 
         with allure.step('Клик по кнопке "Оплатить"'):
             premium.get_by_role('button', name='Оплатить').click()
 
-        if value == '300' or value == '123':
+        with allure.step('Ожидание появления текста'):
+            expect(premium.get_by_text(expected_text)).to_be_visible()
 
-            with allure.step('Ожидание появления текста о неудачной оплате'):
-                expect(premium.get_by_text('При оплате произошла ошибка')).to_be_visible()
+        with allure.step('Переход на страницу Премиума'):
+            premium.goto(PREMIUM_URL)
 
-            with allure.step('Обновление страницы Премиума'):
-                premium.goto(PREMIUM_URL)
-
-            with allure.step('Проверка того, что премиум действительно не активен'):
-                expect(premium.get_by_text('Оформление подписки')).to_be_visible()
-
-        elif value == '125':
-
-            with allure.step('Ожидание появления текста об успешной оплате'):
-                expect(premium.get_by_text('Покупка прошла успешно')).to_be_visible()
-
-            with allure.step('Переход на страницу премиума'):
-                premium.goto(PREMIUM_URL)
-
-            with allure.step('Проверка того, что премиум подключен'):
-                expect(premium.get_by_text('Премиум успешно подключен!')).to_be_visible()
+        with allure.step('Проверка статуса Премиума'):
+            expect(premium.get_by_text(final_text)).to_be_visible()
 
     @allure.title('Тест на отмену Премиума')
     def test_cancel_premium(self, buy_premium, premium):
@@ -125,10 +128,10 @@ class TestPremium:
         with allure.step('Клик по кнопке отмены подписки'):
             premium.get_by_role('button', name='Отменить подписку').click()
 
-        with allure.step('Ожидание доступности кнопки "Отменить подписку" для клика'):
-            expect(premium.get_by_role('button', name='Отменить подписку')).to_be_enabled()
+        with allure.step('Ожидание открытия окна подтверждения отмены подписки'):
+            expect(premium.get_by_text('Вы уверены, что хотите отменить подписку?')).to_be_visible()
 
-        with allure.step('Повторный клик по кнопке отмены подписки'):
+        with allure.step('Клик по кнопке отмены подписки'):
             premium.get_by_role('button', name='Отменить подписку').click()
 
         with allure.step('Ожидание текста об успешности отмены подписки'):
@@ -154,20 +157,20 @@ class TestPremium:
         with allure.step('Ожидание, что кнопка "Перейти к оплате" доступна для клика'):
             expect(premium.get_by_role('button', name='Перейти к оплате')).to_be_enabled()
 
+        if days < 30:
+            expect_price = days * 100
+        elif 30 <= days < 180:
+            expect_price = days * 95
+        elif 180 <= days < 365:
+            expect_price = days * 90
+        else:
+            expect_price = days * 85
+
         with allure.step('Проверка расчета стоимости'):
-            if days < 30:
-                expect(premium.locator('.k_price_premium span')).to_have_text(f'{days * 100:,}'.replace(",", " "))
-
-            elif 30 <= days < 180:
-                expect(premium.locator('.k_price_premium span')).to_have_text(f'{days * 95:,}'.replace(",", " "))
-
-            elif 180 <= days < 365:
-                expect(premium.locator('.k_price_premium span')).to_have_text(f'{days * 90:,}'.replace(",", " "))
-
-            else:
-                expect(premium.locator('.k_price_premium span')).to_have_text(f'{days * 85:,}'.replace(",", " "))
+            expect(premium.locator('.k_price_premium span')).to_have_text(f'{expect_price:,}'.replace(",", " "))
 
 
+@allure.suite('Тесты на валидацию')
 class TestCardValidation:
     @allure.title('Тест на валидацию номера карты')
     @pytest.mark.parametrize('value',

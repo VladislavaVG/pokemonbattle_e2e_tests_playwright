@@ -11,4 +11,5 @@ exclude =
 ignore =
     E122,
     E126,
-    E128
+    E128,
+    F811
