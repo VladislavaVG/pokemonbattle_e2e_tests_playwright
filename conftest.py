@@ -1,6 +1,6 @@
 import subprocess
 
-pytest_plugins = ['tests.fixtures.ui_system_fixtures', 'tests.fixtures.test_fixtures']
+pytest_plugins = ['tests.fixtures.ui_system_fixtures', 'tests.fixtures.test_fixture_POM']
 
 
 def pytest_addoption(parser):
