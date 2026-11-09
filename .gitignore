@@ -15,5 +15,5 @@ allure-report
 allure-results
 
 # Первоначальные тесты без POM
-e2e.py
-test_fixtures.py
+tests/e2e/e2e.py
+tests/fixtures/test_fixtures.py
