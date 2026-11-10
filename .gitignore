@@ -1,0 +1,19 @@
+# Виртуальное окружение
+.venv/
+
+# Переменные окружения
+.env
+
+# Прочее
+.idea/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Директории с результатами
+allure-report
+allure-results
+
+# Первоначальные тесты без POM
+tests/e2e/e2e.py
+tests/fixtures/test_fixtures.py
