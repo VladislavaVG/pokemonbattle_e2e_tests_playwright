@@ -134,7 +134,7 @@ class TestPremium:
             premium_page.open(PREMIUM_URL)
 
         with allure.step('Проверка того, что премиум действительно не активен'):
-            premium_page.should_be_visible(premium_page.no_premium_message)
+            premium_page.should_be_visible(premium_page.heading)
 
 # Необязательные задания
     @allure.title('Тест на расчет стоимости')

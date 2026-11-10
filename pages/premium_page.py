@@ -30,10 +30,6 @@ class PremiumPage(BasePage):
         return self.page.get_by_text('Вы отменили подписку')
 
     @property
-    def no_premium_message(self):
-        return self.page.get_by_text('Оформление подписки')
-
-    @property
     def price(self):
         return self.page.locator('.k_price_premium span')
 

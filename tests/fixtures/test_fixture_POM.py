@@ -100,8 +100,6 @@ def buy_premium(api_session):
 
     yield
 
-    with allure.step('Отправка POST-запроса на оформление подписки'):
+    with allure.step('Отправка POST-запроса на отмену premium-подписки'):
         api_session.post(
-            'https://lavka.pokemonbattle.ru/' + 'payments',
-            json=card_data
-        )
+            'https://lavka.pokemonbattle.ru/' + 'cancel_premium')
