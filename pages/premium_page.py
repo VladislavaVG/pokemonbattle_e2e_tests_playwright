@@ -33,6 +33,18 @@ class PremiumPage(BasePage):
     def price(self):
         return self.page.locator('.k_price_premium span')
 
+    @property
+    def premium_window(self):
+        return self.page.locator("//div[@class='login__content profile k_page_main_premium']/descendant::div[@class ='profile-mobile-wrapper']")
+
+    @property
+    def price_per_day(self):
+        return self.page.locator('.k_skidka_premium')
+
+    @property
+    def fire_icon(self):
+        return self.page.locator('.k_info_line_premium>img')
+
     def should_be_premium_page(self):
         expect(self.page).to_have_url(f'{self.URL}')
 

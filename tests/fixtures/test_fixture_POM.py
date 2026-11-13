@@ -4,7 +4,7 @@ import allure
 import pytest
 import requests
 
-
+from pages.card_page import CardPage
 from pages.login_page import LoginPage
 from pages.main_page import MainPage
 from pages.premium_page import PremiumPage
@@ -74,6 +74,24 @@ def premium(trainer):
         premium_page.should_be_premium_page()
 
     yield premium_page
+
+
+@pytest.fixture
+def card(premium):
+
+    premium_page = premium
+    card_page = CardPage(premium.page)
+
+    with allure.step('Ввод количества дней подписки'):
+        premium_page.input_valid_days()
+
+    with allure.step('Клик по кнопке "Перейти к оплате"'):
+        premium_page.go_to_pay()
+
+    with allure.step('Проверка открытия формы оплаты'):
+        card_page.should_be_card_page()
+
+    yield card_page
 
 
 @pytest.fixture()
