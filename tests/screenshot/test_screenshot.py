@@ -1,3 +1,6 @@
+import re
+from logging import disable
+
 from playwright.sync_api import expect
 
 import pytest
@@ -15,12 +18,17 @@ class TestScreenshot:
         with allure.step('Проверка видимости карточки тренера'):
             trainer_page.should_be_visible(trainer_page.trainer_card)
 
+        with allure.step('Проверка прогрузки ачивки "Начало"'):
+            expect(trainer_page.achievement_beginning).to_have_class(re.compile(r"\bactive\b"))
+
         with allure.step('Проверка доступности кнопки копирования id'):
             trainer_page.should_be_visible(trainer_page.copy_button)
             trainer_page.should_be_enabled(trainer_page.copy_button)
+            expect(trainer_page.copy_button).to_have_css('opacity', '1')
 
         with allure.step('Создание скриншота карточки тренера'):
             trainer_card_screenshot = trainer_page.trainer_card.screenshot(
+                animations='disabled',
                 mask = [
                     trainer_page.achievements,
                     trainer_page.pokebols_count,
