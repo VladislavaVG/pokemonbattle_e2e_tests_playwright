@@ -1,3 +1,5 @@
+import re
+
 from playwright.sync_api import expect
 from pages.base_page import BasePage
 from tests.data.card import card_data
@@ -36,7 +38,7 @@ class CardPage(BasePage):
 
     @property
     def card_page_content(self):
-        return self.page.locator('.payment_page_content')
+        return self.page.locator('.payment_form_card_form')
 
     def go_to_sms(self):
         self.buy_button.click()
@@ -47,7 +49,7 @@ class CardPage(BasePage):
                        card_cvv=card_data["details"]["card_cvv"],
                        card_name=card_data["details"]["card_name"]
                        ):
-        self.card_number_input.fill(card_number)
+        self.card_number_input.press_sequentially(card_number, delay=100)
         self.card_actual_input.fill(card_actual)
         self.card_cvv_input.fill(card_cvv)
         self.card_name_input.type(card_name)

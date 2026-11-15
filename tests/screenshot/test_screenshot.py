@@ -1,12 +1,10 @@
 import re
-from logging import disable
 
 from playwright.sync_api import expect
 
 import pytest
 
 import allure
-from pytest_playwright_snapshot.plugin import assert_snapshot
 
 
 @allure.suite('Скриншотные тесты')
@@ -112,21 +110,22 @@ class TestPaymentForm:
             card_page.fill_card_data()
             card_page.click()
 
-        with allure.step('Проверка, что ошибки номера карты нет'):
-            card_page.should_not_be_visible(card_page.card_number_error)
-
         with allure.step('Проверка, что ошибки даты карты нет'):
             card_page.should_not_be_visible(card_page.card_actual_error)
 
         with allure.step('Ожидание, что кнопка "Оплатить" доступна для клика'):
             card_page.should_be_enabled(card_page.buy_button)
 
+        with allure.step('Проверка, что ошибки номера карты нет'):
+            expect(card_page.card_number_error).to_be_hidden()
+
         with allure.step('Ожидание, что у кнопки нет класса disable'):
-            card_page.should_not_contain_class(card_page.buy_button, 'disable')
+            card_page.should_not_contain_class(card_page.buy_button, 'disable', timeout=10000)
 
         with allure.step('Создание скриншота корректно заполненной формы оплаты'):
             valid_filled_form_screenshot = card_page.card_page_content.screenshot(
-                caret='hide'
+                caret='hide',
+                animations='disabled'
             )
 
         with allure.step('Проверка соответствия скриншота эталону'):

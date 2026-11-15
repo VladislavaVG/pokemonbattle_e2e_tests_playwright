@@ -33,10 +33,10 @@ class BasePage:
     def should_be_enabled(self, locator: Locator):
         expect(locator).to_be_enabled(timeout=self.timeout)
 
-    def should_not_contain_class(self, locator: Locator, class_name: str):
+    def should_not_contain_class(self, locator: Locator, class_name: str, timeout=5000):
         expect(locator).not_to_have_class(
             re.compile(rf'.*\b{re.escape(class_name)}\b.*'),
-            timeout=self.timeout
+            timeout=timeout
         )
 
     def click(self):
