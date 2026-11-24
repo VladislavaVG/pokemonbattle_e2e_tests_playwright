@@ -15,6 +15,7 @@ from tests.config.urls import PREMIUM_URL
 class TestGoToPage:
 
     @allure.title('Тест перехода на страницу тренера')
+    @pytest.mark.ui
     def test_go_to_trainer_page(self, login):
 
         main_page = MainPage(login)
@@ -139,7 +140,6 @@ class TestPremium:
 
 # Необязательные задания
     @allure.title('Тест на расчет стоимости')
-    @pytest.mark.ui
     @pytest.mark.parametrize('days',
                              [10, 29, 30, 31, 100, 179, 180, 181, 220, 364, 365, 366, 500],
                              ids=['10 дней', '29 дней', '30 дней', '31 день', '100 дней', '179 дней', '180 дней',
