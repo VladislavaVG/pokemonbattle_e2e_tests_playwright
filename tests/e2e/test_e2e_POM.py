@@ -111,6 +111,7 @@ class TestPremium:
             premium_page.should_have_correct_result_text(final_text)
 
     @allure.title('Тест на отмену Премиума')
+    @pytest.mark.ui
     def test_cancel_premium(self, buy_premium, premium):
 
         premium_page = premium
@@ -138,6 +139,7 @@ class TestPremium:
 
 # Необязательные задания
     @allure.title('Тест на расчет стоимости')
+    @pytest.mark.ui
     @pytest.mark.parametrize('days',
                              [10, 29, 30, 31, 100, 179, 180, 181, 220, 364, 365, 366, 500],
                              ids=['10 дней', '29 дней', '30 дней', '31 день', '100 дней', '179 дней', '180 дней',
@@ -168,6 +170,7 @@ class TestPremium:
 @allure.suite('Тесты на валидацию')
 class TestCardValidation:
     @allure.title('Тест на валидацию номера карты')
+    @pytest.mark.ui
     @pytest.mark.parametrize('value',
                              ['4111111111111', '4111111111111112'],
                              ids=['некорректная длина номера карты', 'номер карты не проходит по Луне'])
