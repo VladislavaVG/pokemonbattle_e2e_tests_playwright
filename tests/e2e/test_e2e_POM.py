@@ -15,6 +15,7 @@ from tests.config.urls import PREMIUM_URL
 class TestGoToPage:
 
     @allure.title('Тест перехода на страницу тренера')
+    @pytest.mark.ui
     def test_go_to_trainer_page(self, login):
 
         main_page = MainPage(login)
@@ -111,6 +112,7 @@ class TestPremium:
             premium_page.should_have_correct_result_text(final_text)
 
     @allure.title('Тест на отмену Премиума')
+    @pytest.mark.ui
     def test_cancel_premium(self, buy_premium, premium):
 
         premium_page = premium
@@ -168,6 +170,7 @@ class TestPremium:
 @allure.suite('Тесты на валидацию')
 class TestCardValidation:
     @allure.title('Тест на валидацию номера карты')
+    @pytest.mark.ui
     @pytest.mark.parametrize('value',
                              ['4111111111111', '4111111111111112'],
                              ids=['некорректная длина номера карты', 'номер карты не проходит по Луне'])
