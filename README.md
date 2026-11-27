@@ -40,13 +40,10 @@
 Запустить тесты: pytest -v
 
 ### 🟢 Интеграция с Allure
-<img height="350" src="media/allure3.png"/>
-<img height="350" src="media/allure4.png"/>
 
 ### 🟠 Интеграция с Gitlab CI
 <p>Для запуска в Gitlab CI значения переменных окружения вводятся в веб-интерфейсе.</p>
 <p>Для отработки джобы linters необходимо сделать MR.</p>
-<img height="350" src="media/mrui.png"/>
 
 # Структура проекта 
 
